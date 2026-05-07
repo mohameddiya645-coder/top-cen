@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <meta name="description" content="Mohamed Diaa Cinema - منصة مشاهدة فائقة للأفلام والمسلسلات مع توصيات ذكية">
+    <title>Mohamed Diaa Cinema | تجربة مشاهدة فائقة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg-primary: #0a0c10;
+            --bg-secondary: #11141c;
+            --bg-card: #1a1e2a;
+            --accent-red: #e50914;
+            --accent-gold: #f5c518;
+            --text-primary: #ffffff;
+            --text-secondary: #b3b3b3;
+            --border-glass: rgba(255,255,255,0.1);
+            --transition: all 0.2s ease;
+        }
+        [data-theme="light"] {
+            --bg-primary: #f5f5f5;
+            --bg-secondary: #ffffff;
+            --bg-card: #eaeaea;
+            --text-primary: #121212;
+            --text-secondary: #555555;
+            --border-glass: rgba(0,0,0,0.1);
+        }
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Cairo', sans-serif;
+            padding-top: 80px;
+            transition: background 0.2s, color 0.2s;
+        }
+        nav {
+            position: fixed;
+            top: 0; right: 0; left: 0;
+            background: rgba(10, 12, 16, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-glass);
+            z-index: 1000;
+            padding: 0 5%;
+            height: 75px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        [data-theme="light"] nav { background: rgba(245, 245, 245, 0.95); }
+        .logo {
+            font-size: 28px; font-weight: 800; text-decoration: none;
+            background: linear-gradient(135deg, var(--accent-red), #ff4d4d);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .logo span { color: var(--text-primary); background: none; }
+        .nav-links { display: flex; gap: 20px; align-items: center; }
+        .nav-item { position: relative; }
+        .nav-link {
+            color: var(--text-secondary); text-decoration: none; font-weight: 600;
+            padding: 8px 16px; border-radius: 30px; display: flex; align-items: center; gap: 8px;
+            transition: var(--transition);
+        }
+        .nav-link:hover, .nav-link.active { color: var(--text-primary); background: rgba(229,9,20,0.15); }
+        .dropdown-menu {
+            position: absolute; top: 55px; right: 0;
+            background: var(--bg-secondary); backdrop-filter: blur(12px);
+            border: 1px solid var(--border-glass); border-radius: 20px;
+            padding: 12px; min-width: 220px; display: none;
+            grid-template-columns: repeat(2, 1fr); gap: 8px;
+            box-shadow: 0 20px 35px -10px rgba(0,0,0,0.5); z-index: 1001;
+        }
+        .nav-item:hover .dropdown-menu { display: grid; }
+        .dropdown-menu a {
+            color: var(--text-secondary); text-decoration: none; padding: 8px 10px;
+            border-radius: 12px; font-size: 13px; text-align: center; transition: var(--transition);
+            background: rgba(255,255,255,0.03);
+        }
+        .dropdown-menu a:hover { background: var(--accent-red); color: white; transform: translateY(-2px); }
+        .search-wrapper { position: relative; display: flex; align-items: center; gap: 8px; }
+        .search-icon, .theme-toggle, .clear-search { cursor: pointer; font-size: 20px; color: var(--text-secondary); transition: var(--transition); }
+        .search-icon:hover, .theme-toggle:hover, .clear-search:hover { color: var(--accent-red); }
+        .clear-search { display: none; }
+        .search-input {
+            width: 0; background: rgba(0,0,0,0.8); border: 1px solid var(--border-glass);
+            border-radius: 40px; padding: 8px 15px; color: white; font-family: 'Cairo', sans-serif;
+            transition: width 0.3s ease; opacity: 0; pointer-events: none;
+        }
+        .search-input.active { width: 220px; opacity: 1; pointer-events: auto; }
+        .mobile-menu-toggle { display: none; font-size: 26px; cursor: pointer; color: var(--text-primary); }
+        .mobile-sidebar {
+            position: fixed; top: 0; right: -280px; width: 280px; height: 100%;
+            background: var(--bg-secondary); backdrop-filter: blur(20px); z-index: 1100;
+            padding: 80px 20px 30px; transition: right 0.3s ease;
+            box-shadow: -5px 0 20px rgba(0,0,0,0.5); display: flex; flex-direction: column; gap: 20px;
+        }
+        .mobile-sidebar.open { right: 0; }
+        .mobile-sidebar a { color: var(--text-secondary); text-decoration: none; padding: 12px; border-radius: 16px; display: flex; align-items: center; gap: 12px; }
+        .mobile-sidebar a:hover { background: rgba(229,9,20,0.2); color: white; }
+        .overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); z-index: 1050; display: none; }
+        .overlay.active { display: block; }
+        .container { padding: 20px 5%; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border-right: 4px solid var(--accent-red); padding-right: 16px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 28px; }
+        .card {
+            background: var(--bg-card); border-radius: 20px; overflow: hidden; cursor: pointer;
+            transition: var(--transition); position: relative;
+        }
+        .card:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 20px 30px -12px rgba(0,0,0,0.5); }
+        .card img { width: 100%; height: 290px; object-fit: cover; transition: var(--transition); }
+        .card:hover img { filter: brightness(0.6); transform: scale(1.05); }
+        .card-info { padding: 15px; text-align: center; background: linear-gradient(to top, var(--bg-card), transparent); }
+        .rating-badge { position: absolute; top: 12px; left: 12px; background: var(--accent-gold); color: #000; padding: 4px 10px; border-radius: 30px; font-weight: bold; font-size: 12px; z-index: 2; }
+        .watch-container { display: none; max-width: 1400px; margin: 0 auto; padding: 20px; }
+        .player-section { background: #000; border-radius: 28px; overflow: hidden; border: 1px solid rgba(229,9,20,0.4); }
+        .player-wrapper { aspect-ratio: 16/9; width: 100%; }
+        .player-wrapper iframe { width: 100%; height: 100%; border: none; }
+        .servers-tabs { display: flex; gap: 12px; flex-wrap: wrap; margin: 20px 0; }
+        .server-btn, .season-btn, .episode-item {
+            background: rgba(255,255,255,0.05); border: none; padding: 8px 18px; border-radius: 40px;
+            color: #ddd; font-weight: 600; cursor: pointer; transition: 0.2s;
+        }
+        .server-btn.active, .server-btn:hover, .season-btn:hover, .episode-item:hover { background: var(--accent-red); color: white; }
+        .episode-item.selected { border: 2px solid var(--accent-red); background: var(--accent-red); color: white; }
+        .episodes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 15px; }
+        .toast {
+            position: fixed; bottom: 30px; right: 30px; background: rgba(0,0,0,0.9); color: white;
+            padding: 12px 24px; border-radius: 50px; border-right: 4px solid var(--accent-red);
+            z-index: 1200; animation: slideIn 0.3s ease; direction: rtl;
+        }
+        .go-top {
+            position: fixed; bottom: 30px; left: 30px; background: var(--accent-red); color: white;
+            width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; opacity: 0; transition: 0.2s; z-index: 99; box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .go-top.visible { opacity: 1; }
+        .loader { text-align: center; padding: 50px; font-size: 1.5rem; }
+        @keyframes slideIn { from { transform: translateX(100px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @media (max-width: 850px) {
+            .nav-links { display: none; }
+            .mobile-menu-toggle { display: block; }
+            .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div style="display: flex; align-items: center; gap: 25px;">
+        <a href="?page=home" class="logo" id="homeLogo">M.DIA<span> CINEMA</span></a>
+        <div class="nav-links">
+            <div class="nav-item"><a href="#" class="nav-link" id="moviesNav"><i class="fas fa-film"></i> أفلام</a><div class="dropdown-menu" id="movieGenresMenu"></div></div>
+            <div class="nav-item"><a href="#" class="nav-link" id="tvNav"><i class="fas fa-tv"></i> مسلسلات</a><div class="dropdown-menu" id="tvGenresMenu"></div></div>
+        </div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 20px;">
+        <div class="search-wrapper">
+            <i class="fas fa-search search-icon" id="searchIcon"></i>
+            <input type="text" id="searchInput" class="search-input" placeholder="ابحث عن فيلم أو مسلسل...">
+            <i class="fas fa-times clear-search" id="clearSearch"></i>
+        </div>
+        <i class="fas fa-adjust theme-toggle" id="themeToggle"></i>
+        <div class="mobile-menu-toggle" id="mobileMenuToggle"><i class="fas fa-bars"></i></div>
+    </div>
+</nav>
+<div class="mobile-sidebar" id="mobileSidebar"><a href="#" id="mobileMovies"><i class="fas fa-film"></i> أفلام</a><a href="#" id="mobileTv"><i class="fas fa-tv"></i> مسلسلات</a><hr style="border-color:#333"><div id="mobileGenresList"></div></div>
+<div class="overlay" id="overlay"></div>
+<div id="homePage" class="container"><div class="section-header"><h2 id="sectionTitle">🔥 الأكثر مشاهدة اليوم</h2></div><div id="mainGrid" class="grid"></div></div>
+<div id="watchPage" class="watch-container"><div id="contentDetails"></div><div id="recommendationsSection" style="margin-top: 40px;"></div></div>
+<div class="go-top" id="goTop"><i class="fas fa-arrow-up"></i></div>
+
+<script>
+    // ======================== CONFIG ========================
+    const TMDB_KEY = "036341f6d098de985dc16d2543e89cb2";
+    const SERVERS = [
+        { name: "✅ سيرفر VIP", url: "https://vidsrc.cc/v2/embed" },
+        { name: "🔥 سيرفر سحابي", url: "https://embed.su/embed" },
+        { name: "🌟 سيرفر 2embed", url: "https://www.2embed.cc/embed" }
+    ];
+    const GENRES = {
+        movie: [{ id: 28, name: "أكشن" }, { id: 35, name: "كوميديا" }, { id: 27, name: "رعب" }, { id: 10749, name: "رومانسي" }, { id: 878, name: "خيال علمي" }],
+        tv: [{ id: 10759, name: "أكشن" }, { id: 35, name: "كوميديا" }, { id: 18, name: "دراما" }, { id: 10765, name: "فانتازيا" }]
+    };
+    // Cache with TTL (1 hour)
+    let cache = new Map();
+    let currentAbortController = null;
+    let currentWatchData = { id: null, type: null, currentServerIndex: 0, currentSeason: 1, currentEpisode: null, tmdbData: null, seasonsList: [] };
+    let currentGenreState = { type: 'trending', id: null, name: 'الأكثر مشاهدة' };
+
+    // ======================== HELPERS ========================
+    function showToast(msg, isError = false) {
+        let toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.innerHTML = `<i class="fas ${isError ? 'fa-exclamation-triangle' : 'fa-check-circle'}" style="color: var(--accent-red); margin-left: 10px;"></i> ${msg}`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+
+    async function fetchWithCache(url, options = {}) {
+        if (currentAbortController) currentAbortController.abort();
+        currentAbortController = new AbortController();
+        const signal = currentAbortController.signal;
+        const cacheKey = url;
+        const now = Date.now();
+        if (cache.has(cacheKey)) {
+            const { data, timestamp } = cache.get(cacheKey);
+            if (now - timestamp < 60 * 60 * 1000) return data;
+            cache.delete(cacheKey);
+        }
+        try {
+            const res = await fetch(url, { ...options, signal });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            cache.set(cacheKey, { data, timestamp: now });
+            return data;
+        } catch (err) {
+            if (err.name === 'AbortError') throw err;
+            console.error(err);
+            throw new Error('فشل الاتصال بالخادم');
+        }
+    }
+
+    function showLoader(containerId) {
+        const el = document.getElementById(containerId);
+        if (el) el.innerHTML = '<div class="loader"><i class="fas fa-spinner fa-pulse fa-2x"></i><br>جاري التحميل...</div>';
+    }
+
+    // ======================== RENDER GRID ========================
+    async function renderGrid(items, mediaType = null) {
+        const grid = document.getElementById('mainGrid');
+        if (!items || items.length === 0) { grid.innerHTML = '<div style="text-align:center; padding:50px;">لا توجد نتائج 😢</div>'; return; }
+        grid.innerHTML = items.map(item => {
+            const title = item.title || item.name || 'بدون عنوان';
+            const poster = item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : 'https://placehold.co/500x750?text=No+Image';
+            const vote = item.vote_average?.toFixed(1) || '0';
+            const type = mediaType || item.media_type || (item.first_air_date ? 'tv' : 'movie');
+            return `<div class="card" onclick="navigateToWatch('${item.id}', '${type}')">
+                        <div class="rating-badge"><i class="fas fa-star"></i> ${vote}</div>
+                        <img src="${poster}" loading="lazy" alt="${title}">
+                        <div class="card-info"><div style="font-weight:bold;">${title}</div></div>
+                    </div>`;
+        }).join('');
+    }
+
+    window.navigateToWatch = (id, type) => {
+        history.pushState({ page: 'watch', id, type }, '', `?id=${id}&type=${type}`);
+        showWatchPage(id, type);
+    };
+
+    // ======================== LOAD DATA (trending, genre, search) ========================
+    async function loadTrending() {
+        showLoader('mainGrid');
+        try {
+            const data = await fetchWithCache(`https://api.themoviedb.org/3/trending/all/day?api_key=${TMDB_KEY}&language=ar`);
+            renderGrid(data.results.slice(0, 20));
+            document.getElementById('sectionTitle').innerText = '🔥 الأكثر مشاهدة اليوم';
+            currentGenreState = { type: 'trending', id: null, name: 'الأكثر مشاهدة' };
+        } catch (err) { document.getElementById('mainGrid').innerHTML = '<div style="text-align:center;color:red;">فشل التحميل، حاول مجدداً</div>'; }
+    }
+
+    async function loadByGenre(type, genreId, genreName) {
+        showLoader('mainGrid');
+        try {
+            const url = `https://api.themoviedb.org/3/discover/${type}?api_key=${TMDB_KEY}&language=ar&with_genres=${genreId}&sort_by=popularity.desc`;
+            const data = await fetchWithCache(url);
+            renderGrid(data.results, type);
+            document.getElementById('sectionTitle').innerHTML = `🎬 ${genreName}`;
+            currentGenreState = { type, id: genreId, name: genreName };
+            document.getElementById('homePage').style.display = 'block';
+            document.getElementById('watchPage').style.display = 'none';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (err) { showToast('خطأ في تحميل التصنيف', true); }
+    }
+
+    async function handleSearch(query) {
+        if (query.length < 2) { if (query.length === 0) loadTrending(); return; }
+        showLoader('mainGrid');
+        try {
+            const data = await fetchWithCache(`https://api.themoviedb.org/3/search/multi?api_key=${TMDB_KEY}&language=ar&query=${encodeURIComponent(query)}`);
+            renderGrid(data.results);
+            document.getElementById('sectionTitle').innerHTML = `🔍 نتائج: ${query}`;
+            document.getElementById('homePage').style.display = 'block';
+            document.getElementById('watchPage').style.display = 'none';
+        } catch (err) { showToast('فشل البحث', true); }
+    }
+
+    // ======================== WATCH PAGE + RECOMMENDATIONS ========================
+    async function showWatchPage(id, type) {
+        document.getElementById('homePage').style.display = 'none';
+        document.getElementById('watchPage').style.display = 'block';
+        document.getElementById('contentDetails').innerHTML = '<div class="loader"><i class="fas fa-spinner fa-pulse fa-2x"></i><br>جاري تحميل المحتوى...</div>';
+        document.getElementById('recommendationsSection').innerHTML = '';
+        try {
+            const tmdb = await fetchWithCache(`https://api.themoviedb.org/3/${type}/${id}?api_key=${TMDB_KEY}&language=ar`);
+            const credits = await fetchWithCache(`https://api.themoviedb.org/3/${type}/${id}/credits?api_key=${TMDB_KEY}&language=ar`);
+            const recommendations = await fetchWithCache(`https://api.themoviedb.org/3/${type}/${id}/recommendations?api_key=${TMDB_KEY}&language=ar`);
+            const castList = credits.cast?.slice(0, 6) || [];
+            const posterUrl = tmdb.poster_path ? `https://image.tmdb.org/t/p/w500${tmdb.poster_path}` : '';
+            const title = tmdb.title || tmdb.name;
+            const overview = tmdb.overview || 'لا يوجد وصف.';
+            const year = (tmdb.release_date || tmdb.first_air_date || '').split('-')[0] || 'غير محدد';
+            let seasonsHtml = '';
+            if (type === 'tv' && tmdb.seasons) {
+                const seasonsList = tmdb.seasons.filter(s => s.season_number > 0);
+                currentWatchData.seasonsList = seasonsList;
+                seasonsHtml = `<div style="margin-top:20px;"><div class="season-selector" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:15px;" id="seasonSelector"></div><div id="episodesGrid" class="episodes-grid"></div></div>`;
+            }
+            const serversHtml = `<div class="servers-tabs" id="serversTabs"></div>`;
+            const actorsHtml = `<div style="margin-top:20px;"><strong>🌟 أبرز الممثلين:</strong> <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:10px;">${castList.map(a => `<span style="background:#1e1e2a; padding:5px 12px; border-radius:50px;">${a.name}</span>`).join('')}</div></div>`;
+            document.getElementById('contentDetails').innerHTML = `
+                <div class="player-section"><div class="player-wrapper"><iframe id="mainPlayerIframe" src="" allowfullscreen></iframe></div>${serversHtml}</div>
+                <div style="display:flex; gap:25px; flex-wrap:wrap; margin-top:25px; background:var(--bg-secondary); padding:20px; border-radius:28px;">
+                    ${posterUrl ? `<img src="${posterUrl}" style="width:180px; border-radius:20px;">` : ''}
+                    <div style="flex:1"><h1 style="color:var(--accent-red);">${title}</h1>
+                    <div>⭐ ${tmdb.vote_average?.toFixed(1) || '?'} | 📅 ${year} | ${type === 'movie' ? 'فيلم' : 'مسلسل'}</div>
+                    <p style="margin-top:15px; line-height:1.6;">${overview}</p>${actorsHtml}</div>
+                </div>${seasonsHtml}
+                <div style="margin-top:20px; text-align:center;"><button id="shareBtn" class="server-btn"><i class="fas fa-share-alt"></i> مشاركة المحتوى</button></div>
+            `;
+            // Store current watch data
+            currentWatchData = { id, type, tmdbData: tmdb, currentServerIndex: parseInt(localStorage.getItem('lastServerIndex') || '0'), currentSeason: 1, currentEpisode: null, seasonsList: currentWatchData.seasonsList || [] };
+            // Render servers
+            const serversContainer = document.getElementById('serversTabs');
+            serversContainer.innerHTML = SERVERS.map((s, i) => `<button class="server-btn ${i === currentWatchData.currentServerIndex ? 'active' : ''}" data-idx="${i}">${s.name}</button>`).join('');
+            document.querySelectorAll('.server-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentWatchData.currentServerIndex = parseInt(btn.dataset.idx);
+                    localStorage.setItem('lastServerIndex', currentWatchData.currentServerIndex);
+                    document.querySelectorAll('.server-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    updatePlayerSrc();
+                });
+            });
+            if (type === 'tv' && tmdb.seasons && currentWatchData.seasonsList.length) {
+                const seasonSelector = document.getElementById('seasonSelector');
+                seasonSelector.innerHTML = currentWatchData.seasonsList.map(s => `<button class="season-btn" data-season="${s.season_number}">${s.name || `موسم ${s.season_number}`}</button>`).join('');
+                document.querySelectorAll('.season-btn').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        currentWatchData.currentSeason = parseInt(btn.dataset.season);
+                        currentWatchData.currentEpisode = null;
+                        await loadEpisodes(currentWatchData.currentSeason, id);
+                        updatePlayerSrc();
+                    });
+                });
+                await loadEpisodes(currentWatchData.seasonsList[0]?.season_number || 1, id);
+            }
+            updatePlayerSrc();
+            // Recommendations
+            if (recommendations.results && recommendations.results.length > 0) {
+                const recHtml = `<div class="section-header"><h3>🎬 اقتراحات لك</h3></div><div class="grid" id="recGrid"></div>`;
+                document.getElementById('recommendationsSection').innerHTML = recHtml;
+                const recGrid = document.getElementById('recGrid');
+                recGrid.innerHTML = recommendations.results.slice(0, 6).map(item => {
+                    const recTitle = item.title || item.name;
+                    const recPoster = item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : 'https://placehold.co/500x750?text=No+Image';
+                    const recVote = item.vote_average?.toFixed(1) || '0';
+                    const recType = item.first_air_date ? 'tv' : 'movie';
+                    return `<div class="card" onclick="navigateToWatch('${item.id}', '${recType}')">
+                                <div class="rating-badge"><i class="fas fa-star"></i> ${recVote}</div>
+                                <img src="${recPoster}" loading="lazy">
+                                <div class="card-info"><div>${recTitle}</div></div>
+                            </div>`;
+                }).join('');
+            } else {
+                document.getElementById('recommendationsSection').innerHTML = '<div style="text-align:center; padding:20px;">لا توجد اقتراحات حالياً</div>';
+            }
+            document.getElementById('shareBtn')?.addEventListener('click', () => {
+                if (navigator.share) navigator.share({ title, text: overview, url: window.location.href });
+                else navigator.clipboard.writeText(window.location.href).then(() => showToast('تم نسخ الرابط'));
+            });
+        } catch (err) {
+            document.getElementById('contentDetails').innerHTML = '<div style="text-align:center; color:red;">خطأ في تحميل المحتوى</div>';
+            showToast('فشل تحميل صفحة المشاهدة', true);
+        }
+    }
+
+    async function loadEpisodes(seasonNum, tvId) {
+        const container = document.getElementById('episodesGrid');
+        if (!container) return;
+        container.innerHTML = '<div class="loader">جاري تحميل الحلقات...</div>';
+        try {
+            const data = await fetchWithCache(`https://api.themoviedb.org/3/tv/${tvId}/season/${seasonNum}?api_key=${TMDB_KEY}&language=ar`);
+            const episodes = data.episodes || [];
+            if (episodes.length === 0) { container.innerHTML = '<div>لا توجد حلقات معروضة</div>'; return; }
+            container.innerHTML = episodes.map(ep => `<div class="episode-item" data-ep="${ep.episode_number}">حلقة ${ep.episode_number}<br><small>${ep.name?.slice(0,20) || ''}</small></div>`).join('');
+            if (!currentWatchData.currentEpisode) currentWatchData.currentEpisode = episodes[0].episode_number;
+            document.querySelectorAll('.episode-item').forEach(el => {
+                if (parseInt(el.dataset.ep) === currentWatchData.currentEpisode) el.classList.add('selected');
+                el.addEventListener('click', () => {
+                    currentWatchData.currentEpisode = parseInt(el.dataset.ep);
+                    document.querySelectorAll('.episode-item').forEach(e => e.classList.remove('selected'));
+                    el.classList.add('selected');
+                    updatePlayerSrc();
+                    showToast(`تشغيل حلقة ${currentWatchData.currentEpisode}`);
+                });
+            });
+            updatePlayerSrc();
+        } catch(e) { container.innerHTML = '<div>فشل تحميل الحلقات</div>'; showToast('خطأ في تحميل الحلقات', true); }
+    }
+
+    function updatePlayerSrc() {
+        const iframe = document.getElementById('mainPlayerIframe');
+        if (!iframe) return;
+        const { id, type, currentServerIndex, currentSeason, currentEpisode } = currentWatchData;
+        if (!id) return;
+        const server = SERVERS[currentServerIndex]?.url;
+        if (!server) return;
+        let url = '';
+        if (type === 'movie') url = `${server}/movie/${id}`;
+        else if (type === 'tv') url = `${server}/tv/${id}/${currentSeason || 1}/${currentEpisode || 1}`;
+        iframe.src = url;
+    }
+
+    // ======================== UI & NAVIGATION ========================
+    function initNav() {
+        const movieMenu = document.getElementById('movieGenresMenu');
+        movieMenu.innerHTML = GENRES.movie.map(g => `<a href="#" data-type="movie" data-id="${g.id}" data-name="${g.name}">${g.name}</a>`).join('');
+        const tvMenu = document.getElementById('tvGenresMenu');
+        tvMenu.innerHTML = GENRES.tv.map(g => `<a href="#" data-type="tv" data-id="${g.id}" data-name="${g.name}">${g.name}</a>`).join('');
+        document.querySelectorAll('#movieGenresMenu a, #tvGenresMenu a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                loadByGenre(link.dataset.type, link.dataset.id, link.dataset.name);
+            });
+        });
+        document.getElementById('moviesNav').addEventListener('click', (e) => { e.preventDefault(); loadByGenre('movie', 28, 'أكشن'); });
+        document.getElementById('tvNav').addEventListener('click', (e) => { e.preventDefault(); loadByGenre('tv', 10759, 'أكشن'); });
+        document.getElementById('mobileMovies').addEventListener('click', (e) => { e.preventDefault(); closeSidebar(); loadByGenre('movie', 28, 'أفلام'); });
+        document.getElementById('mobileTv').addEventListener('click', (e) => { e.preventDefault(); closeSidebar(); loadByGenre('tv', 10759, 'مسلسلات'); });
+        document.getElementById('mobileGenresList').innerHTML = `<strong>تصنيفات الأفلام</strong>` + GENRES.movie.map(g => `<a href="#" data-type="movie" data-id="${g.id}" data-name="${g.name}" class="mobile-genre-link">${g.name}</a>`).join('') +
+            `<strong>تصنيفات المسلسلات</strong>` + GENRES.tv.map(g => `<a href="#" data-type="tv" data-id="${g.id}" data-name="${g.name}" class="mobile-genre-link">${g.name}</a>`).join('');
+        document.querySelectorAll('.mobile-genre-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault(); closeSidebar();
+                loadByGenre(link.dataset.type, link.dataset.id, link.dataset.name);
+            });
+        });
+        document.getElementById('homeLogo').addEventListener('click', (e) => { e.preventDefault(); loadTrending(); });
+    }
+
+    function closeSidebar() { document.getElementById('mobileSidebar').classList.remove('open'); document.getElementById('overlay').classList.remove('active'); }
+
+    // ======================== THEME ========================
+    function initTheme() { const saved = localStorage.getItem('theme'); if (saved === 'light') document.documentElement.setAttribute('data-theme','light'); else document.documentElement.setAttribute('data-theme','dark'); }
+    function toggleTheme() { const cur = document.documentElement.getAttribute('data-theme'); const next = cur === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', next); localStorage.setItem('theme', next); }
+    document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+    // scroll top
+    const goTop = document.getElementById('goTop');
+    window.addEventListener('scroll', () => { goTop.classList.toggle('visible', window.scrollY > 300); });
+    goTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    // search
+    const searchIcon = document.getElementById('searchIcon');
+    const searchInput = document.getElementById('searchInput');
+    const clearSearch = document.getElementById('clearSearch');
+    searchIcon.addEventListener('click', () => { searchInput.classList.toggle('active'); if (searchInput.classList.contains('active')) searchInput.focus(); else searchInput.value = ''; clearSearch.style.display = 'none'; });
+    searchInput.addEventListener('keyup', (e) => { const val = e.target.value.trim(); clearSearch.style.display = val ? 'inline-block' : 'none'; handleSearch(val); });
+    clearSearch.addEventListener('click', () => { searchInput.value = ''; clearSearch.style.display = 'none'; handleSearch(''); searchInput.classList.remove('active'); loadTrending(); });
+    document.getElementById('mobileMenuToggle').addEventListener('click', () => { document.getElementById('mobileSidebar').classList.add('open'); document.getElementById('overlay').classList.add('active'); });
+    document.getElementById('overlay').addEventListener('click', closeSidebar);
+    window.addEventListener('popstate', (event) => {
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('id') && params.has('type')) showWatchPage(params.get('id'), params.get('type'));
+        else loadTrending();
+    });
+    initTheme();
+    initNav();
+    if (window.location.search.includes('id')) {
+        const params = new URLSearchParams(window.location.search);
+        showWatchPage(params.get('id'), params.get('type'));
+    } else loadTrending();
+</script>
+</body>
+</html>
